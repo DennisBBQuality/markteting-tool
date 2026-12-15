@@ -152,6 +152,13 @@ class ProductImageSeoAnalyzer
 
     public function instructions(array $context = [], array $result = []): string
     {
+        if (($context['product_type'] ?? '') === 'book') {
+            return $this->sourceInstructions().' Schrijf Nederlandse mediavelden voor een boek. Behoud de officiële boektitel en auteursnaam exact, ook bij een anderstalige titel. '
+                .'Beschrijf in alt kort de zichtbare voorzijde met de boektitel. Gebruik de titel en indien bekend de auteur in title. Beschrijf in caption en description het onderwerp en onderscheidende kenmerken volgens de producttekst. '
+                .'Leid geen recepten, keuken, auteur of inhoud af uit de aankleding. Vermeld een gesigneerde editie alleen als de producttekst dit bevestigt. Laat decorlijsten weg. '
+                .'Vul alle vijf velden in. Maak filename en twee tot vijf filename_alternatives kort en uniek met kleine letters, koppeltekens en .webp, zonder cijfers of volgnummers. Schrijf noodzakelijke getallen alleen in de bestandsnaam uit. Gebruik eventueel één zichtbaar detail om bestandsnamen te onderscheiden.';
+        }
+
         if (ProductImageSeo::productFocused($context)) {
             return $this->sourceInstructions().' '.$this->productFocusedInstructions();
         }

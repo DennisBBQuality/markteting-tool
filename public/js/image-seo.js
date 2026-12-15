@@ -3,6 +3,7 @@ const IMAGE_SEO_FIELDS = [['filename', 'Bestandsnaam'], ['alt', 'Alt-tekst'], ['
 let imageSeoEditor = null;
 
 function imageSeoGuidance(seo) {
+  if (seo?.product_type === 'book') return 'Controleer de boektitel en auteur aan de hand van de originele omslag. De alt-tekst beschrijft de zichtbare voorkant. De producttekst bepaalt wat we over de inhoud en de editie vermelden.';
   if (seo?.visible_kitchen_scene) {
     return 'De alt-tekst beschrijft de relevante zichtbare presentatie. Titel, bijschrift en beschrijving gebruiken ook functie, toepassing en relevante eigenschappen uit je producttekst. De keukenstijl is geen producteigenschap: we voegen geen verplichte stijlnamen of decorlijst toe. Een apparaat op de achtergrond bewijst niet dat het product daarin is bereid. Bijgerechten zijn serveersuggesties. SEO opnieuw maken gebruikt de producttekst die bij deze fotoset is opgeslagen en de actuele foto.';
   }

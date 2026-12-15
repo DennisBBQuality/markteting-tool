@@ -1,5 +1,28 @@
 # BBQuality productbeeld-stijlbibliotheek
 
+## Boeken
+
+De ingebouwde beeldgenerator heeft op basis van de drie Smokey Goodness-voorbeelden uit het boekenoverzicht drie lege tafels gemaakt. De generator gebruikt telkens één gekozen tafel als laatste referentie. Alleen de aangeleverde productfoto bepaalt de omslag. Vergelijk tekst, illustraties en rug altijd met de originele kaft voor publicatie.
+
+<details>
+<summary>Bronbestanden en opdrachten voor de lege achtergronden</summary>
+
+[boek-klassiek.png](boek-klassiek.png)
+
+Use case: product-mockup. Make a single landscape 4:3 photographic empty background plate for a cookbook. Use only the left-hand BBQ Snacks product photo in the provided screenshot as style reference. Recreate that tabletop photograph edge to edge, without the book or its shadow. Warm rich medium brown weathered timber planks running almost horizontally, visible knots and grain, viewed almost straight down with a very slight angle. Natural soft directional daylight. At the extreme left edge a little cropped dark charcoal checked linen, tiny sprig of fresh parsley top left, sparse whole peppercorns and coarse salt lower left. At the upper right edge a small dark ceramic bowl of coarse salt partially out of frame. Keep the entire central 70% wide area bare wood, full height, for a book added later. Photorealistic. Absolutely no book, no paper, no other products, no people, no text, UI, borders, panels or graphics.
+
+[boek-mediterraan.png](boek-mediterraan.png)
+
+Use case: product-mockup. Make a single landscape 4:3 photographic empty background plate for a cookbook. Use only the middle Mediterranean BBQ product photo in the provided screenshot as style reference. Recreate that tabletop photograph edge to edge, without the book or its shadow. Warm rich medium brown weathered timber planks running almost horizontally, visible knots and grain, viewed almost straight down with a very slight angle. Natural soft directional daylight. At the extreme upper left a partially cropped small potted rosemary and a hint of olive oil, bottom left cream linen with a charcoal stripe. Top right cropped lemon, rosemary and garlic clove, bottom right a small bowl of salt partially out of frame. Keep the accents subtle. Keep the entire central 70% wide area bare wood, full height, for a book added later. Photorealistic. Absolutely no book, no paper, no other products, no people, no text, UI, borders, panels or graphics.
+
+[boek-aziatisch.png](boek-aziatisch.png)
+
+Use case: product-mockup. Make a single landscape 4:3 photographic empty background plate for a cookbook. Use only the rightmost Asian BBQ product photo in the provided screenshot as style reference. Recreate that tabletop photograph edge to edge, without the book or its shadow. Warm rich medium brown weathered timber planks running almost horizontally, visible knots and grain, viewed almost straight down with a very slight angle. Natural soft directional daylight. At the extreme upper left a little cropped fresh coriander and small dark stoneware dish of crushed chili flakes, lower left a cropped charcoal linen towel. At the extreme upper right a small partially cropped dark shallow bowl of soy sauce with sesame seeds, a few tips of scallions and a cut lime at far right. Keep all props very restrained, just accents framing the edges. Keep the entire central 70% wide area bare wood, full height, for a book added later. Photorealistic. Absolutely no book, no paper, no other products, no people, no text, UI, borders, panels or graphics.
+
+</details>
+
+## Overige voorbeelden
+
 Deze map bevat de op 3 september 2026 door BBQuality goedgekeurde AI-voorbeelden. Ze worden uitsluitend als visuele stijlreferentie naar het gekozen GPT Image-model gestuurd. Goedkeuring van de sfeer is geen bewijs van echte fotografie of van een geschikte vleesstructuur voor ieder product/model.
 
 De echte productfoto's blijven altijd leidend voor productidentiteit, vorm, verhoudingen, hoeveelheid, kleur, vetverdeling, marmering, verpakking en etikettekst. Het model mag uit deze voorbeelden alleen sfeer, licht, camerastandpunt, compositie en het type omgeving overnemen.

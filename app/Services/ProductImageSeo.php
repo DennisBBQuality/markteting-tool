@@ -122,6 +122,7 @@ class ProductImageSeo
 
         return ['status' => $row?->status ?? 'idle', 'source' => $row?->source ?? 'none',
             'ready' => $row?->status === 'completed' && self::completeFields($row?->fields, $context) && $asset->refinement_status === 'idle',
+            'product_type' => $context['product_type'] ?? null,
             'optional_fields' => self::productFocused($context) ? ['caption'] : [],
             'visible_kitchen_scene' => ProductImagePreparationSeo::usesVisibleKitchenScene($context, $result),
             'storage_ready' => $storageReady,
