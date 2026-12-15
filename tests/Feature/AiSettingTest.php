@@ -55,7 +55,7 @@ class AiSettingTest extends TestCase
         $this->assertSame($admin->id, AiProviderSetting::firstOrFail()->updated_by);
         $this->assertStringNotContainsString(self::VALID_KEY, json_encode($response->json(), JSON_THROW_ON_ERROR));
 
-        Http::assertSent(fn (Request $request) => $request->url() === 'https://api.openai.com/v1/models/gpt-image-2.5-sunburst'
+        Http::assertSent(fn (Request $request) => $request->url() === 'https://api.openai.com/v1/models/gpt-image-2.6-sunburst'
             && $request->hasHeader('Authorization', 'Bearer '.self::VALID_KEY)
         );
     }

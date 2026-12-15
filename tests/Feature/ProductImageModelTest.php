@@ -45,8 +45,35 @@ class ProductImageModelTest extends TestCase
         $this->actingAsUser();
         $this->getJson('/api/images/models')->assertOk()
             ->assertJsonPath('preview', true)->assertJsonPath('checked_at', null)
-            ->assertJsonPath('models.0.id', 'gpt-image-2.5-sunburst');
+            ->assertJsonPath('default_model', 'gpt-image-2.6-sunburst')
+            ->assertJsonPath('models.0.id', 'gpt-image-2.6-sunburst')
+            ->assertJsonPath('models.0.experimental', false);
         Http::assertNothingSent();
+    }
+
+    public function test_sunburst_26_is_selected_and_queued_without_test_confirmation(): void
+    {
+        $this->connect();
+        $this->actingAsUser(['rol' => 'lid']);
+        Queue::fake();
+        Storage::fake('local');
+        Http::fake(['api.openai.com/v1/models' => Http::response($this->response([
+            'gpt-image-2.5-sunburst', 'gpt-image-2.6-sunburst', 'gpt-image-2.6-flare',
+        ]))]);
+
+        $this->getJson('/api/images/models')->assertOk()
+            ->assertJsonPath('default_model', 'gpt-image-2.6-sunburst')
+            ->assertJsonPath('models.0.available', true)
+            ->assertJsonPath('models.0.experimental', false);
+        $this->postJson('/api/images/generate', [
+            'foto' => UploadedFile::fake()->image('test.png', 40, 40),
+            'image_model' => 'gpt-image-2.6-sunburst',
+        ])->assertAccepted()->assertJsonPath('context.image_model', 'gpt-image-2.6-sunburst');
+        $this->postJson('/api/images/generate', [
+            'foto' => UploadedFile::fake()->image('test.png', 40, 40),
+            'image_model' => 'gpt-image-2.6-flare',
+        ])->assertUnprocessable()->assertJsonValidationErrors('image_model');
+        Http::assertSentCount(1);
     }
 
     public function test_discovers_only_provider_image_candidates_and_keeps_unknown_models_experimental(): void

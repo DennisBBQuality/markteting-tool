@@ -10,8 +10,8 @@ function harness() {
     if (!fields.has(id)) fields.set(id, {id, innerHTML: '', isConnected: true, value: ''});
     return fields.get(id);
   };
-  const data = {default_model:'gpt-image-2.5-sunburst', models:[
-    {id:'gpt-image-2.5-sunburst',label:'Sunburst',available:true,experimental:false},
+  const data = {default_model:'gpt-image-2.6-sunburst', models:[
+    {id:'gpt-image-2.6-sunburst',label:'GPT Image 2.6 Sunburst',available:true,experimental:false},
     {id:'gpt-image-2',label:'GPT Image 2',available:true,experimental:false},
     {id:'gpt-image-3',label:'New model',available:true,experimental:true},
   ]};
@@ -25,7 +25,9 @@ test('Sunburst is initially selected and refresh preserves a different deliberat
   const h=harness(); h.field('product-image-name').value='Testproduct';
   h.field('product-image-selection').innerHTML='uploaded-photo';
   await h.run("ImageModelPicker.load('generator')");
-  assert.equal(h.run("ImageModelPicker.selection('generator').image_model"),'gpt-image-2.5-sunburst');
+  assert.equal(h.run("ImageModelPicker.selection('generator').image_model"),'gpt-image-2.6-sunburst');
+  assert.equal(h.run("ImageModelPicker.selection('generator').accept_experimental"),false);
+  assert.doesNotMatch(h.field('image-model-picker-generator').innerHTML,/image-model-confirm/);
   h.run("ImageModelPicker.choose('generator','gpt-image-2')");
   await h.run("ImageModelPicker.load('generator', true)");
   assert.equal(h.run("ImageModelPicker.selection('generator').image_model"),'gpt-image-2');
@@ -45,7 +47,7 @@ test('new models require confirmation; changing selection clears that confirmati
 
 test('a disappeared selection never falls back to another model',async()=>{
   const h=harness(); await h.run("ImageModelPicker.load('generator')");
-  h.data.models=h.data.models.filter(m=>m.id!=='gpt-image-2.5-sunburst');
+  h.data.models=h.data.models.filter(m=>m.id!=='gpt-image-2.6-sunburst');
   await h.run("ImageModelPicker.load('generator', true)");
   assert.equal(h.run("ImageModelPicker.selection('generator')"),null);
   assert.match(h.field('image-model-picker-generator').innerHTML,/niet meer in de lijst/);
