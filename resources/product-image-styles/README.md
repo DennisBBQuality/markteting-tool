@@ -2,7 +2,7 @@
 
 ## Boeken
 
-De ingebouwde beeldgenerator heeft op basis van de drie Smokey Goodness-voorbeelden uit het boekenoverzicht drie lege tafels gemaakt. De generator gebruikt telkens één gekozen tafel als laatste referentie. Alleen de aangeleverde productfoto bepaalt de omslag. Vergelijk tekst, illustraties en rug altijd met de originele kaft voor publicatie.
+De ingebouwde beeldgenerator heeft op basis van de drie Smokey Goodness-voorbeelden uit het boekenoverzicht drie lege tafels gemaakt. Per gebruiker wisselt de achtergrond bij elke nieuwe boekopdracht van Klassiek naar Mediterraan naar Aziatisch en weer terug. De opdracht bewaart de stijl voor één foto. Eerdere opdrachten met meerdere stijlen behouden hun oorspronkelijke selectie. Alleen de aangeleverde productfoto bepaalt de omslag. Vergelijk tekst, illustraties en rug altijd met de originele kaft voor publicatie.
 
 <details>
 <summary>Bronbestanden en opdrachten voor de lege achtergronden</summary>

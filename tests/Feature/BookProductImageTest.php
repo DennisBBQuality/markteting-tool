@@ -16,57 +16,62 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class BookProductImageTest extends TestCase
 {
     use RefreshDatabase;
 
-    public static function selections(): array
-    {
-        return [
-            [[], ['boek_klassiek']],
-            [['book_styles' => ['asian', 'mediterranean']], ['boek_mediterraan', 'boek_aziatisch']],
-            [['book_styles' => ['classic', 'mediterranean', 'asian']], ['boek_klassiek', 'boek_mediterraan', 'boek_aziatisch']],
-        ];
-    }
-
-    #[DataProvider('selections')]
-    public function test_a_member_gets_one_photo_and_seo_job_per_selected_background(array $selection, array $expected): void
+    public function test_one_book_image_per_request_cycles_independently_for_each_user(): void
     {
         Queue::fake();
         Storage::fake('local');
         $this->actingAsUser(['rol' => 'lid']);
-        $response = $this->post('/api/images/generate', [
-            ...$selection, 'product_type' => 'book', 'product_name' => 'Testboek', 'quantity' => 1,
-            'foto' => UploadedFile::fake()->image('cover.jpg', 30, 40),
-        ], ['Accept' => 'application/json'])->assertAccepted()->assertJsonPath('expected_count', count($expected));
-        $request = ProductImageRequest::findOrFail($response->json('request_id'));
-        (new GenerateProductImages($request->id))->handle(app(FakeProductImageGenerator::class));
-        $result = $this->getJson('/api/images/requests/'.$request->id)->assertOk()
-            ->assertJsonPath('context.book_styles', $selection['book_styles'] ?? ['classic'])
-            ->assertJsonPath('image_status', 'completed')->json('results');
-        $this->assertSame($expected, array_column($result, 'style_id'));
-        Queue::assertPushed(GenerateProductImageSeo::class, count($expected));
+        $submit = function (array $input = []) {
+            $this->travel(2)->minutes();
+
+            return $this->post('/api/images/generate', [
+                'product_type' => 'book', 'product_name' => 'Testboek', 'quantity' => 1,
+                'foto' => UploadedFile::fake()->image('cover.jpg', 30, 40), ...$input,
+            ], ['Accept' => 'application/json']);
+        };
+        $first = $submit(['book_styles' => ['asian', 'mediterranean']])
+            ->assertAccepted()->assertJsonPath('context.book_styles', ['classic'])->assertJsonPath('expected_count', 1);
+        $submit(['product_type' => 'fish', 'variant_groups' => ['pan']])->assertAccepted()->assertJsonMissingPath('context.book_styles');
+        $submit(['variant_groups' => ['raw']])->assertUnprocessable();
+        foreach (['mediterranean', 'asian', 'classic'] as $style) {
+            $submit()->assertAccepted()->assertJsonPath('expected_count', 1)->assertJsonPath('context.book_styles', [$style]);
+        }
+        // Processing an earlier job must use its saved reference without advancing the cycle.
+        $id = $first->json('request_id');
+        (new GenerateProductImages($id))->handle(app(FakeProductImageGenerator::class));
+        $this->getJson('/api/images/requests/'.$id)->assertOk()->assertJsonPath('image_status', 'completed')
+            ->assertJsonCount(1, 'results')->assertJsonPath('results.0.style_id', 'boek_klassiek');
+        Queue::assertPushed(GenerateProductImageSeo::class, 1);
+        $submit()->assertAccepted()->assertJsonPath('context.book_styles', ['mediterranean']);
+        $this->actingAsUser();
+        $submit()->assertAccepted()->assertJsonPath('context.book_styles', ['classic']);
     }
 
-    public function test_invalid_selections_do_not_start_generation(): void
+    public function test_historical_sets_retain_all_images_and_rotation_continues_after_last_rendered_style(): void
     {
         Queue::fake();
         Storage::fake('local');
-        foreach ([['book_styles' => []], ['book_styles' => ['asian', 'asian']], ['book_styles' => ['bbq']],
-            ['variant_groups' => ['raw']], ['product_type' => 'meat', 'book_styles' => ['asian']]] as $invalid) {
-            $this->actingAsUser();
-            $this->post('/api/images/generate', [
-                'product_type' => 'book', 'product_name' => 'Testboek', 'quantity' => 1,
-                'foto' => UploadedFile::fake()->image('test.jpg'), ...$invalid,
-            ], ['Accept' => 'application/json'])->assertUnprocessable();
-        }
-        Queue::assertNothingPushed();
+        $user = $this->actingAsUser();
+        $context = ['product_type' => 'book', 'book_styles' => ['mediterranean', 'classic']];
+        $legacy = ProductImageRequest::create([
+            'user_id' => $user->id, 'status' => 'completed', 'source_path' => 'test.png',
+            'prompt' => 'Test', 'generation_context' => $context,
+        ]);
+        $this->post('/api/images/generate', [
+            'product_type' => 'book', 'product_name' => 'Testboek',
+            'foto' => UploadedFile::fake()->image('cover.jpg', 30, 40),
+        ], ['Accept' => 'application/json'])->assertAccepted()->assertJsonPath('context.book_styles', ['asian']);
+        $plans = (new ProductImagePromptBuilder)->plans($legacy->fresh()->generation_context);
+        $this->assertSame(['boek_klassiek', 'boek_mediterraan'], array_column($plans, 'style_id'));
     }
 
-    public function test_book_references_match_preview_and_keep_cover_instructions_separate_from_food(): void
+    public function test_book_references_keep_cover_instructions_separate_from_food(): void
     {
         config(['services.product_images.driver' => 'openai', 'services.product_images.openai.api_key' => 'test-key']);
         Http::preventStrayRequests();
@@ -83,7 +88,6 @@ class BookProductImageTest extends TestCase
             $files = collect($request->data())->pluck('filename')->filter()->values();
             $this->assertCount(2, $files);
             $this->assertSame("style-boek-{$name}.png", $files->last());
-            $this->assertSame('image/jpeg', getimagesize(public_path("img/boek-{$name}.jpg"))['mime']);
             $prompt = $builder->prompt(ImagePrompt::DEFAULT_PRODUCT_PHOTO_PROMPT, $context, $plans[$index]);
             $this->assertStringContainsString('volledige omslag', $prompt);
             $this->assertStringContainsString('lege achtergrond', $prompt);

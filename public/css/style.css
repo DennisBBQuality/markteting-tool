@@ -2032,6 +2032,3 @@ input, select, textarea { font: inherit; }
 .product-image-variant-options strong small { font-weight:400; white-space:nowrap; }
 .product-image-variants p { margin:12px 0 5px; font-size:13px; }
 .product-image-variants:disabled { opacity:.65; }
-#product-image-books .product-image-variant-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); }
-#product-image-books label { display:grid; grid-template-columns:auto 1fr; grid-template-rows:1fr auto; }
-#product-image-books img { grid-column:1 / -1; width:100%; height:auto; border-radius:5px; }

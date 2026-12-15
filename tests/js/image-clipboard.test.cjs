@@ -101,7 +101,7 @@ test('Deeg and Accessoires select three photos and switching back preserves meat
   assert.equal(h.run('selectedProductImageCount()'), 2);
 });
 
-test('books default to classic, require a background and only send selected book styles', async () => {
+test('books automatically request one photo without a manual background or kitchen selection', async () => {
   const h = harness();
   let submitted;
   Object.assign(h.context, { uploads: [file()], FormData, getCookie: () => 'test-token', fetch: async (url, options) => {
@@ -110,18 +110,15 @@ test('books default to classic, require a background and only send selected book
   } });
   h.run("handleProductImageFiles(uploads); setProductImageType('book')");
   assert.equal(h.run('selectedProductImageCount()'), 1);
-  h.run("setBookStyle('classic', false)");
-  assert.equal(h.field('product-image-generate-btn').disabled, true);
+  assert.match(h.field('product-image-generate-btn').innerHTML, /Maak 1 productfoto/);
   await h.run('startProductImageGeneration()');
-  assert.equal(submitted, undefined);
-  h.run("setBookStyle('asian', true); setBookStyle('mediterranean', true)");
-  assert.equal(h.run('selectedProductImageCount()'), 2);
-  await h.run('startProductImageGeneration()');
-  assert.deepEqual(submitted.getAll('book_styles[]'), ['mediterranean', 'asian']);
+  assert.equal(submitted.get('product_type'), 'book');
+  assert.equal(submitted.has('book_styles[]'), false);
   assert.equal(submitted.has('variant_groups[]'), false);
   h.run("setProductImageType('meat')");
-  await h.run('startProductImageGeneration()');
-  assert.equal(submitted.has('book_styles[]'), false);
+  assert.equal(h.run('selectedProductImageCount()'), 5);
+  h.run("setProductImageType('book')");
+  assert.equal(h.run('selectedProductImageCount()'), 1);
 });
 
 test('Deeg sends the explicit subtype and never sends meat variant groups', async () => {

@@ -12,7 +12,9 @@ use App\Models\ProductImageMetadata;
 use App\Models\ProductImageRequest;
 use App\Models\ProductImageRevision;
 use App\Models\ProductImageStyleReference;
+use App\Models\User;
 use App\Services\AiCredentialStore;
+use App\Services\BookProductImageProfile;
 use App\Services\ProductImageCancellation;
 use App\Services\ProductImageDelivery;
 use App\Services\ProductImageModelCatalog;
@@ -85,8 +87,6 @@ class ProductImageController extends Controller
                 'dimensions:max_width=8000,max_height=8000',
             ],
             'product_type' => ['nullable', 'in:meat,fish,sauce,bundle,dough,accessory,book'],
-            'book_styles' => ['sometimes', 'prohibited_unless:product_type,book', 'required', 'array', 'min:1', 'max:3'],
-            'book_styles.*' => ['required', 'string', 'distinct:strict', 'in:classic,mediterranean,asian'],
             'dough_kind' => ['exclude_unless:product_type,dough', 'required', 'in:bread,pizza_balls'],
             'product_name' => ['required_if:product_type,book', 'nullable', 'string', 'max:160'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:100'],
@@ -141,9 +141,6 @@ class ProductImageController extends Controller
             'notes' => trim((string) ($validated['notes'] ?? '')),
             'components' => trim((string) ($validated['components'] ?? '')),
         ];
-        if ($context['product_type'] === 'book') {
-            $context['book_styles'] = array_values($validated['book_styles'] ?? ['classic']);
-        }
         if ($context['product_type'] === 'dough') {
             $context['dough_kind'] = $validated['dough_kind'];
         }
@@ -162,9 +159,7 @@ class ProductImageController extends Controller
                 );
             }
         }
-        $context['photo_count'] = count(app(ProductImagePromptBuilder::class)->plans($context));
-
-        $imageRequest = ProductImageRequest::create([
+        $attributes = [
             'user_id' => $request->session()->get('userId'),
             'status' => 'queued',
             'progress' => 5,
@@ -172,12 +167,32 @@ class ProductImageController extends Controller
             'source_path' => $stored[0]['path'],
             'source_references' => $stored,
             'prompt' => ImagePrompt::productPhoto()->prompt,
-            'generation_context' => $context,
-        ]);
+        ];
+        if ($context['product_type'] === 'book') {
+            $imageRequest = DB::transaction(function () use ($attributes, $context) {
+                // Serialize simultaneous book requests, including a user's first pair.
+                User::whereKey($attributes['user_id'])->lockForUpdate()->firstOrFail(['id']);
+                $previous = ProductImageRequest::where('user_id', $attributes['user_id'])
+                    ->where('generation_context->product_type', 'book')
+                    ->latest('created_at')->latest('id')->first(['generation_context']);
+                $context['book_styles'] = [BookProductImageProfile::nextStyle($previous?->generation_context['book_styles'] ?? [])];
+
+                return $this->createImageRequest($attributes, $context);
+            });
+        } else {
+            $imageRequest = $this->createImageRequest($attributes, $context);
+        }
         GenerateProductImages::dispatch($imageRequest->id)
             ->onConnection((string) config('services.product_images.queue_connection', 'deferred'));
 
         return response()->json($this->requestPayload($imageRequest), 202);
+    }
+
+    private function createImageRequest(array $attributes, array $context): ProductImageRequest
+    {
+        $context['photo_count'] = count(app(ProductImagePromptBuilder::class)->plans($context));
+
+        return ProductImageRequest::create([...$attributes, 'generation_context' => $context]);
     }
 
     public function status(Request $request, ProductImageRequest $imageRequest): JsonResponse

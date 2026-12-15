@@ -12,6 +12,16 @@ class BookProductImageProfile
         'asian' => ['Aziatisch', 'Draai circa 7° met de klok mee. Donkere doek, chili, limoen, bosui en een schaaltje sojasaus langs de randen.'],
     ];
 
+    public static function nextStyle(array $previous): string
+    {
+        $styles = array_keys(self::STYLES);
+        // Historical multi-photo sets were generated in profile order, irrespective of click order.
+        $used = array_intersect($styles, $previous);
+        $last = array_key_last($used);
+
+        return $styles[$last === null ? 0 : ($last + 1) % count($styles)];
+    }
+
     public function plans(array $context): array
     {
         $plans = [];
