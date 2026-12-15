@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\ProductImageFormat;
+use App\Services\ProductImageModelCatalog;
 
 return [
 
@@ -45,7 +46,7 @@ return [
         'openai' => [
             'api_key' => env('OPENAI_API_KEY'),
             'endpoint' => env('OPENAI_IMAGE_ENDPOINT', 'https://api.openai.com/v1/images/edits'),
-            'model' => env('OPENAI_IMAGE_MODEL', 'gpt-image-2.5-sunburst'),
+            'model' => env('OPENAI_IMAGE_MODEL', ProductImageModelCatalog::PREFERRED),
             // Website format is a product requirement, not a per-server override.
             'size' => ProductImageFormat::SIZE,
             'quality' => env('OPENAI_IMAGE_QUALITY', 'high'),

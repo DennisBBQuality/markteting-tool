@@ -11,10 +11,11 @@ use Illuminate\Validation\ValidationException;
 
 class ProductImageModelCatalog
 {
-    public const PREFERRED = 'gpt-image-2.5-sunburst';
+    public const PREFERRED = 'gpt-image-2.6-sunburst';
 
-    // API compatibility from official documentation; not a product-photo quality approval.
+    // Models enabled in Pitboard without per-set confirmation. Access is checked separately.
     private const KNOWN = [
+        self::PREFERRED => 'GPT Image 2.6 Sunburst',
         'gpt-image-2.5-sunburst' => 'GPT Image 2.5 Sunburst — nauwkeurig bewerken',
         'gpt-image-2.5-flare' => 'GPT Image 2.5 Flare — snelle beeldgeneratie',
         'gpt-image-2' => 'GPT Image 2 — eerdere versie',
