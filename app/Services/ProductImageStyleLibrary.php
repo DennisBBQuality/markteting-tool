@@ -9,6 +9,9 @@ use RuntimeException;
 class ProductImageStyleLibrary
 {
     private const REFERENCES = [
+        'boek_klassiek' => ['file' => 'boek-klassiek.png', 'label' => 'Boek · Klassiek'],
+        'boek_mediterraan' => ['file' => 'boek-mediterraan.png', 'label' => 'Boek · Mediterraan'],
+        'boek_aziatisch' => ['file' => 'boek-aziatisch.png', 'label' => 'Boek · Aziatisch'],
         'keuken_pan_warm' => ['file' => 'keuken-pan-warm.png', 'label' => 'Warm modern · Pan'],
         'keuken_pan_landelijk' => ['file' => 'keuken-pan-landelijk.png', 'label' => 'Landelijk · Pan'],
         'keuken_pan_donker' => ['file' => 'keuken-pan-donker.png', 'label' => 'Donker eigentijds · Pan'],

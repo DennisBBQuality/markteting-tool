@@ -15,7 +15,7 @@ class ProductImageStyleLibraryTest extends TestCase
     {
         $library = new ProductImageStyleLibrary;
 
-        $this->assertCount(35, $library->ids());
+        $this->assertCount(38, $library->ids());
 
         foreach ($library->ids() as $id) {
             $reference = $library->reference($id);

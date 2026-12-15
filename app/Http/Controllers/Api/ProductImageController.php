@@ -84,9 +84,11 @@ class ProductImageController extends Controller
                 'file', 'max:25600', 'extensions:jpg,jpeg,png,webp', 'mimes:jpg,jpeg,png,webp',
                 'dimensions:max_width=8000,max_height=8000',
             ],
-            'product_type' => ['nullable', 'in:meat,fish,sauce,bundle,dough,accessory'],
+            'product_type' => ['nullable', 'in:meat,fish,sauce,bundle,dough,accessory,book'],
+            'book_styles' => ['sometimes', 'prohibited_unless:product_type,book', 'required', 'array', 'min:1', 'max:3'],
+            'book_styles.*' => ['required', 'string', 'distinct:strict', 'in:classic,mediterranean,asian'],
             'dough_kind' => ['exclude_unless:product_type,dough', 'required', 'in:bread,pizza_balls'],
-            'product_name' => ['nullable', 'string', 'max:160'],
+            'product_name' => ['required_if:product_type,book', 'nullable', 'string', 'max:160'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:100'],
             'notes' => ['nullable', 'string'],
             'components' => ['nullable', 'string', 'max:3000'],
@@ -139,6 +141,9 @@ class ProductImageController extends Controller
             'notes' => trim((string) ($validated['notes'] ?? '')),
             'components' => trim((string) ($validated['components'] ?? '')),
         ];
+        if ($context['product_type'] === 'book') {
+            $context['book_styles'] = array_values($validated['book_styles'] ?? ['classic']);
+        }
         if ($context['product_type'] === 'dough') {
             $context['dough_kind'] = $validated['dough_kind'];
         }

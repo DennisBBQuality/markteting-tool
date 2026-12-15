@@ -20,6 +20,7 @@ class ProductImagePromptBuilder
             'fish' => (new FishProductImageProfile)->plans(array_slice($this->meatPlans([]), 0, 2)),
             'sauce' => $this->saucePlans($context),
             'bundle' => $this->bundlePlans($context),
+            'book' => (new BookProductImageProfile)->plans($context),
             'dough', 'accessory' => (new DoughAccessoryImageProfile)->plans($context),
             default => $this->meatPlans($context),
         };
@@ -83,6 +84,9 @@ class ProductImagePromptBuilder
 
     public function prompt(string $basePrompt, array $context, array $plan): string
     {
+        if (($context['product_type'] ?? null) === 'book') {
+            return (new BookProductImageProfile)->prompt($basePrompt, $context, $plan);
+        }
         if (in_array($context['product_type'] ?? null, ['dough', 'accessory'], true)) {
             return (new DoughAccessoryImageProfile)->prompt($basePrompt, $context, $plan);
         }
@@ -132,6 +136,10 @@ class ProductImagePromptBuilder
 
     public function refinementPrompt(string $instruction, array $context): string
     {
+        if (($context['product_type'] ?? null) === 'book') {
+            return "Pas alleen de gevraagde wijziging toe op de bestaande boekfoto. Behoud aantal, verhoudingen, rug en volledige omslag inclusief alle tekst, typografie, foto's en illustraties exact. Houd alle hoeken zichtbaar.\n\nGEVRAAGDE WIJZIGING: ".trim($instruction);
+        }
+
         $quantity = max(1, (int) ($context['quantity'] ?? 1));
 
         return "Pas uitsluitend de hieronder gevraagde wijziging toe op deze bestaande productfoto. Behoud alle niet-genoemde onderdelen, compositie, productidentiteit en stijl exact zo veel mogelijk. Behoud exact {$quantity} product(en). Verzin geen tekst, logo, etiket, ingrediënt of extra product.\n\nGEVRAAGDE WIJZIGING: ".trim($instruction);
