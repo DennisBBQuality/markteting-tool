@@ -12,7 +12,6 @@ let productImageState = {
   mainIndex: 0,
   productType: 'meat',
   variantGroups: ['raw', 'bbq', 'pan'],
-  bookStyles: ['classic'],
   context: null,
   results: [],
   generating: false,
@@ -28,12 +27,6 @@ function productImageRecoveryId(search = window.location.search) {
   const id = new URLSearchParams(search).get('image_request');
   return /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id || '') ? id : null;
 }
-const BOOK_STYLES = [
-  { id: 'classic', name: 'Klassiek', detail: 'Donkere doek, peper en grof zout' },
-  { id: 'mediterranean', name: 'Mediterraan', detail: 'Rozemarijn, citroen en knoflook' },
-  { id: 'asian', name: 'Aziatisch', detail: 'Chili, limoen en bosui' },
-];
-
 const PRODUCT_IMAGE_VARIANTS = [
   { id: 'raw', name: 'Rauwe variant', count: 2, detail: 'De twee bestaande rauwe settings' },
   { id: 'bbq', name: 'BBQ', count: 2, detail: 'Buiten-BBQ en donkere serveersetting' },
@@ -63,7 +56,6 @@ function renderConverter() {
     mainIndex: 0,
     productType: 'meat',
     variantGroups: ['raw', 'bbq', 'pan'],
-    bookStyles: ['classic'],
     context: null,
     results: [],
     generating: Boolean(pendingRequestId),
@@ -101,20 +93,9 @@ function renderConverter() {
           <button type="button" data-type="accessory" onclick="setProductImageType('accessory')"><i class="fas fa-utensils"></i><strong>Accessoires</strong><span>3 productfoto's</span></button>
           <button type="button" data-type="sauce" onclick="setProductImageType('sauce')"><i class="fas fa-bottle-droplet"></i><strong>Saus of rub</strong><span>2 productfoto's</span></button>
           <button type="button" data-type="bundle" onclick="setProductImageType('bundle')"><i class="fas fa-box-open"></i><strong>Totaalpakket</strong><span>2 totaalbeelden</span></button>
-          <button type="button" data-type="book" onclick="setProductImageType('book')"><i class="fas fa-book"></i><strong>Boeken</strong><span>1 tot 3 productfoto’s</span></button>
+          <button type="button" data-type="book" onclick="setProductImageType('book')"><i class="fas fa-book"></i><strong>Boeken</strong><span>1 productfoto</span></button>
         </div>
-        <fieldset class="product-image-variants hidden" id="product-image-books">
-          <legend>Welke achtergrond wil je voor dit boek?</legend>
-          <div class="product-image-variant-options">
-            ${BOOK_STYLES.map(style => `<label>
-              <input type="checkbox" value="${style.id}" ${productImageState.bookStyles.includes(style.id) ? 'checked' : ''} onchange="setBookStyle('${style.id}', this.checked)">
-              <span><strong>${style.name}</strong><span>${style.detail}</span></span>
-              <img src="/img/boek-${style.name.toLowerCase()}.jpg" alt="" width="360" height="270" loading="lazy">
-            </label>`).join('')}
-          </div>
-          <p>Gebruik een scherpe foto van de volledige voorkant als hoofdfoto. Het boek komt licht gedraaid op het hout te liggen.</p>
-          <small>Elke gekozen achtergrond levert één foto op en brengt eigen kosten met zich mee.</small>
-        </fieldset>
+        <p class="hidden" id="product-image-book-info">Per opdracht wisselt de achtergrond automatisch tussen Klassiek, Mediterraan en Aziatisch. Gebruik een scherpe foto van de volledige voorkant als hoofdfoto.</p>
         <div class="form-group hidden" id="product-image-dough-group">
           <label for="product-image-dough-kind">Welk soort deegproduct?</label>
           <select id="product-image-dough-kind"><option value="bread">Brood</option><option value="pizza_balls">Deegbollen / pizzabollen</option></select>
@@ -451,17 +432,10 @@ function setProductImageType(type) {
 }
 
 function selectedProductImageCount() {
-  if (productImageState.productType === 'book') return productImageState.bookStyles.length;
+  if (productImageState.productType === 'book') return 1;
   if (['dough', 'accessory'].includes(productImageState.productType)) return 3;
   if (!['meat', 'fish'].includes(productImageState.productType)) return 2;
   return PRODUCT_IMAGE_VARIANTS.reduce((total, variant) => total + (productImageState.variantGroups.includes(variant.id) ? variant.count : 0), 0);
-}
-
-function setBookStyle(id, checked) {
-  if (productImageState.generating || productImageState.productType !== 'book') return;
-  productImageState.bookStyles = BOOK_STYLES.map(style => style.id)
-    .filter(key => key === id ? checked : productImageState.bookStyles.includes(key));
-  updateProductImageForm();
 }
 
 function setProductImageVariant(id, checked) {
@@ -481,12 +455,7 @@ function updateProductImageForm() {
   document.getElementById('product-image-components-group')?.classList.toggle('hidden', productImageState.productType !== 'bundle');
   document.getElementById('product-image-dough-group')?.classList.toggle('hidden', productImageState.productType !== 'dough');
   document.getElementById('product-image-three-scenes')?.classList.toggle('hidden', !['dough', 'accessory'].includes(productImageState.productType));
-  const books = document.getElementById('product-image-books');
-  if (books) {
-    books.classList.toggle('hidden', productImageState.productType !== 'book');
-    books.disabled = productImageState.generating || productImageState.productType !== 'book';
-    document.querySelectorAll('#product-image-books input').forEach(input => { input.checked = productImageState.bookStyles.includes(input.value); });
-  }
+  document.getElementById('product-image-book-info')?.classList.toggle('hidden', productImageState.productType !== 'book');
   const doughKind = document.getElementById('product-image-dough-kind');
   if (doughKind) doughKind.disabled = productImageState.generating;
   const nameInput = document.getElementById('product-image-name');
@@ -606,9 +575,6 @@ async function startProductImageGeneration() {
   formData.append('product_type', productImageState.productType);
   if (productImageState.productType === 'dough') {
     formData.append('dough_kind', document.getElementById('product-image-dough-kind')?.value || 'bread');
-  }
-  if (productImageState.productType === 'book') {
-    productImageState.bookStyles.forEach(style => formData.append('book_styles[]', style));
   }
   formData.append('product_name', productName);
   formData.append('quantity', String(quantity));
@@ -818,7 +784,6 @@ async function pollProductImageRequest(requestId) {
       productImageState.productType = data.context.product_type || productImageState.productType;
       const doughKind = document.getElementById('product-image-dough-kind');
       if (doughKind && data.context.dough_kind) doughKind.value = data.context.dough_kind;
-      if (Array.isArray(data.context.book_styles)) productImageState.bookStyles = [...data.context.book_styles];
       if (Array.isArray(data.context.variant_groups)) productImageState.variantGroups = [...data.context.variant_groups];
       document.querySelectorAll('.product-type-picker button').forEach(button => button.classList.toggle('active', button.dataset.type === productImageState.productType));
       updateProductImageForm();
@@ -838,7 +803,7 @@ async function pollProductImageRequest(requestId) {
       return;
     }
     if (data.status === 'completed' && productImagesSeoReady(data.results)) {
-      const expected = Number(data.expected_count ?? data.context?.photo_count ?? (['dough', 'accessory'].includes(data.context?.product_type) ? 3 : ['meat', 'fish'].includes(data.context?.product_type ?? 'meat') ? 4 : 2));
+      const expected = Number(data.expected_count ?? data.context?.photo_count ?? data.context?.book_styles?.length ?? (['dough', 'accessory'].includes(data.context?.product_type) ? 3 : ['meat', 'fish'].includes(data.context?.product_type ?? 'meat') ? 4 : 2));
       if (!Array.isArray(data.results) || data.results.length !== expected) {
         throw new Error(`De beeldservice leverde niet de verwachte ${expected} productfoto's op.`);
       }
